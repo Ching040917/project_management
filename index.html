@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoAssess - Assignment Evaluation System</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <!-- Navigation Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>🎓 AutoAssess</h1>
+            </div>
+            <nav class="nav">
+                <a href="#dashboard" class="nav-link active">Dashboard</a>
+                <a href="#submissions" class="nav-link">Submissions</a>
+                <a href="#reports" class="nav-link">Reports</a>
+                <a href="#settings" class="nav-link">Settings</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Stats Overview -->
+            <section class="stats-section">
+                <h2>Overview</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📁</div>
+                        <div class="stat-info">
+                            <h3 id="total-submissions">0</h3>
+                            <p>Total Submissions</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <h3 id="evaluated-count">0</h3>
+                            <p>Evaluated</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-info">
+                            <h3 id="pending-count">0</h3>
+                            <p>Pending</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <h3 id="avg-score">0%</h3>
+                            <p>Average Score</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- File Monitoring Section -->
+            <section class="monitoring-section">
+                <div class="section-header">
+                    <h2>📂 OneDrive Monitoring</h2>
+                    <button class="btn btn-primary" id="sync-button">
+                        <span class="btn-icon">🔄</span> Sync Now
+                    </button>
+                </div>
+                <div class="monitoring-status">
+                    <div class="status-indicator">
+                        <span class="status-dot" id="monitoring-dot"></span>
+                        <span id="monitoring-status">Monitoring Active</span>
+                    </div>
+                    <div class="last-sync">
+                        Last synced: <span id="last-sync-time">Never</span>
+                    </div>
+                </div>
+                <div class="monitoring-path">
+                    <label>Monitored Folder:</label>
+                    <input type="text" id="folder-path" placeholder="/Assignments/Foundation" readonly>
+                    <button class="btn btn-secondary" id="change-folder-btn">Change Folder</button>
+                </div>
+            </section>
+
+            <!-- Submissions List -->
+            <section class="submissions-section">
+                <div class="section-header">
+                    <h2>📋 Recent Submissions</h2>
+                    <div class="filter-controls">
+                        <select id="status-filter" class="filter-select">
+                            <option value="all">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="evaluated">Evaluated</option>
+                            <option value="error">Error</option>
+                        </select>
+                        <input type="text" id="search-input" placeholder="Search by name or ID..." class="search-input">
+                    </div>
+                </div>
+
+                <div class="submissions-table-container">
+                    <table class="submissions-table" id="submissions-table">
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Student ID</th>
+                                <th>File Name</th>
+                                <th>Submitted Date</th>
+                                <th>Status</th>
+                                <th>Score</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="submissions-tbody">
+                            <!-- Dynamic content will be inserted here -->
+                            <tr class="no-data">
+                                <td colspan="7">No submissions found. Click "Sync Now" to check for new files.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Report Generation Section -->
+            <section class="reports-section">
+                <div class="section-header">
+                    <h2>📊 Generate Reports</h2>
+                </div>
+                <div class="report-options">
+                    <div class="report-card">
+                        <h3>Individual Reports</h3>
+                        <p>Generate detailed assessment reports for each student</p>
+                        <button class="btn btn-primary" id="generate-individual-btn">Generate All</button>
+                    </div>
+                    <div class="report-card">
+                        <h3>Summary Spreadsheet</h3>
+                        <p>Export all evaluations to Excel/CSV format</p>
+                        <button class="btn btn-primary" id="generate-spreadsheet-btn">Export Spreadsheet</button>
+                    </div>
+                    <div class="report-card">
+                        <h3>Class Analytics</h3>
+                        <p>View class performance statistics and charts</p>
+                        <button class="btn btn-secondary" id="view-analytics-btn">View Analytics</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modal for Submission Details -->
+    <div class="modal" id="submission-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Submission Details</h2>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Dynamic content -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modal-cancel">Close</button>
+                <button class="btn btn-primary" id="modal-evaluate">Evaluate Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+        <p>Processing...</p>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Firebase configuration will be loaded from firebase-config.js
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getStorage } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+
+        // Load config and initialize Firebase
+        fetch('js/firebase-config.js')
+            .then(response => response.json())
+            .then(firebaseConfig => {
+                window.firebaseApp = initializeApp(firebaseConfig);
+                window.db = getFirestore(window.firebaseApp);
+                window.storage = getStorage(window.firebaseApp);
+                window.auth = getAuth(window.firebaseApp);
+                console.log('🔥 Firebase initialized successfully!');
+            })
+            .catch(error => {
+                console.error('Firebase initialization error:', error);
+                console.log('⚠️ Please configure Firebase settings in js/firebase-config.js');
+            });
+    </script>
+
+    <script src="js/app.js" type="module"></script>
+</body>
+
+</html>
